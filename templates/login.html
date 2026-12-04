@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if mode == 'register' %}Register{% else %}Login{% endif %} - ScamShield
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>{% if mode == 'register' %}Create Account{% else %}Welcome Back{% endif %}</h1>
+                <p>{% if mode == 'register' %}Join ScamShield to protect yourself{% else %}Login to continue
+                    protection{% endif %}</p>
+            </div>
+
+            <form method="POST" class="auth-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required class="form-input">
+                </div>
+
+                {% if mode == 'register' %}
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required class="form-input">
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required class="form-input">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    {% if mode == 'register' %}Register{% else %}Login{% endif %}
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                {% if mode == 'register' %}
+                <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+                {% else %}
+                <p>Don't have an account? <a href="{{ url_for('register') }}">Register here</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

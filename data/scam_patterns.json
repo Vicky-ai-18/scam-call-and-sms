@@ -1,0 +1,147 @@
+{
+  "english": {
+    "high_risk_keywords": [
+      "congratulations",
+      "won",
+      "lottery",
+      "prize",
+      "claim now",
+      "urgent",
+      "blocked",
+      "suspended",
+      "verify immediately",
+      "share otp",
+      "share pin",
+      "share cvv",
+      "share password",
+      "account blocked",
+      "click here",
+      "limited time",
+      "act now",
+      "processing fee",
+      "tax refund",
+      "government scheme",
+      "customs duty",
+      "final notice",
+      "last warning",
+      "expire",
+      "deactivated",
+      "suspicious activity",
+      "compromised",
+      "free gift",
+      "selected winner",
+      "call immediately"
+    ],
+    "suspicious_keywords": [
+      "update details",
+      "verify account",
+      "confirm identity",
+      "pending kyc",
+      "recharge",
+      "payment failed",
+      "delivery failed",
+      "renew now",
+      "click link",
+      "limited offer",
+      "special offer",
+      "discount",
+      "cashback"
+    ],
+    "legitimate_indicators": [
+      "your order",
+      "booking confirmed",
+      "payment received",
+      "thank you",
+      "reminder",
+      "appointment",
+      "delivery expected",
+      "track at",
+      "reference number",
+      "receipt"
+    ]
+  },
+  "hindi": {
+    "high_risk_keywords": [
+      "बधाई",
+      "जीत",
+      "लॉटरी",
+      "इनाम",
+      "तुरंत",
+      "ब्लॉक",
+      "निष्क्रिय",
+      "otp शेयर",
+      "पिन शेयर",
+      "खाता बंद",
+      "अंतिम चेतावनी",
+      "सरकारी योजना",
+      "प्रोसेसिंग फीस",
+      "टैक्स रिफंड",
+      "आधार कार्ड",
+      "पैन कार्ड"
+    ],
+    "suspicious_keywords": [
+      "अपडेट करें",
+      "वेरीफाई",
+      "kyc पेंडिंग",
+      "रिचार्ज",
+      "लिंक क्लिक करें"
+    ],
+    "legitimate_indicators": [
+      "आपका ऑर्डर",
+      "बुकिंग कन्फर्म",
+      "भुगतान प्राप्त",
+      "धन्यवाद",
+      "रिमाइंडर",
+      "डिलीवरी"
+    ]
+  },
+  "tamil": {
+    "high_risk_keywords": [
+      "வாழ்த்துக்கள்",
+      "வென்றீர்கள்",
+      "லாட்டரி",
+      "பரிசு",
+      "உடனடியாக",
+      "தடுக்கப்பட்டது",
+      "செயலிழந்தது",
+      "otp பகிர",
+      "கணக்கு முடக்கம்",
+      "இறுதி எச்சரிக்கை",
+      "அரசு திட்டம்",
+      "ஆதார் கார்டு"
+    ],
+    "suspicious_keywords": [
+      "புதுப்பிக்கவும்",
+      "சரிபார்க்கவும்",
+      "kyc நிலுவை",
+      "ரீசார்ஜ்",
+      "லிங்க் கிளிக்"
+    ],
+    "legitimate_indicators": [
+      "உங்கள் ஆர்டர்",
+      "பதிவு உறுதி",
+      "பணம் பெறப்பட்டது",
+      "நன்றி",
+      "நினைவூட்டல்",
+      "டெலிவரி"
+    ]
+  },
+  "url_patterns": [
+    "http://",
+    "https://",
+    "bit.ly",
+    "tinyurl",
+    ".com",
+    ".in",
+    ".org",
+    "click here",
+    "link:"
+  ],
+  "phone_patterns": [
+    "call",
+    "dial",
+    "contact",
+    "whatsapp",
+    "mobile"
+  ]
+}

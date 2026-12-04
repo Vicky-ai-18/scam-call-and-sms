@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ScamShield{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>📊 Dashboard</h1>
+            <p>Welcome back, {{ current_user.username }}!</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-icon">📱</div>
+                <div class="stat-value">{{ stats.total_scans }}</div>
+                <div class="stat-label">Total Scans</div>
+            </div>
+
+            <div class="stat-box stat-danger">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-value">{{ stats.scams_detected }}</div>
+                <div class="stat-label">Scams Detected</div>
+            </div>
+
+            <div class="stat-box stat-warning">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-value">{{ stats.suspicious }}</div>
+                <div class="stat-label">Suspicious</div>
+            </div>
+
+            <div class="stat-box stat-success">
+                <div class="stat-icon">✓</div>
+                <div class="stat-value">{{ stats.safe }}</div>
+                <div class="stat-label">Safe Messages</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h3>📈 Scan Activity</h3>
+                <canvas id="activityChart"></canvas>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>🎯 Detection Breakdown</h3>
+                <canvas id="breakdownChart"></canvas>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h2>Recent Scans</h2>
+            <div class="table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Content</th>
+                            <th>Result</th>
+                            <th>Risk Score</th>
+                            <th>Language</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for scan in scans %}
+                        <tr>
+                            <td>
+                                <span class="scan-type-badge scan-type-{{ scan.scan_type.lower() }}">
+                                    {{ scan.scan_type }}
+                                </span>
+                            </td>
+                            <td class="content-cell">{{ scan.content[:80] }}{% if scan.content|length > 80 %}...{% endif
+                                %}</td>
+                            <td>
+                                <span class="risk-badge risk-{{ scan.result.lower().replace('-', '') }}">
+                                    {{ scan.result }}
+                                </span>
+                            </td>
+                            <td>{{ (scan.risk_score * 100)|round(1) }}%</td>
+                            <td>{{ scan.detected_language|upper }}</td>
+                            <td>{{ scan.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="no-data">No scans yet. Start by scanning an SMS or call!</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    // Prepare data for charts
+    const stats = {{ stats| tojson }};
+
+    // Breakdown chart (pie chart)
+    const breakdownCtx = document.getElementById('breakdownChart').getContext('2d');
+    new Chart(breakdownCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['High-Risk', 'Suspicious', 'Safe'],
+            datasets: [{
+                data: [stats.scams_detected, stats.suspicious, stats.safe],
+                backgroundColor: [
+                    'rgba(239, 68, 68, 0.8)',
+                    'rgba(251, 191, 36, 0.8)',
+                    'rgba(34, 197, 94, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(239, 68, 68, 1)',
+                    'rgba(251, 191, 36, 1)',
+                    'rgba(34, 197, 94, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#e5e7eb',
+                        font: {
+                            size: 12
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Activity chart (line chart) - fetch data via API
+    fetch('/api/stats')
+        .then(res => res.json())
+        .then(data => {
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+
+            // Prepare data
+            const dates = data.daily_scans.map(d => d.date);
+            const counts = data.daily_scans.map(d => d.count);
+
+            new Chart(activityCtx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Scans per Day',
+                        data: counts,
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e5e7eb'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#9ca3af',
+                                stepSize: 1
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#9ca3af'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+</script>
+{% endblock %}

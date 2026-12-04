@@ -1,0 +1,21 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database & local uploads
+database/*.db
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Environment variables & IDE
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

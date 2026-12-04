@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}ScamShield - Protect Yourself from Scams{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-background"></div>
+    <div class="container hero-content">
+        <h1 class="hero-title">
+            Protect Yourself from<br>
+            <span class="gradient-text">SMS & Call Scams</span>
+        </h1>
+        <p class="hero-subtitle">
+            AI-powered multilingual scam detection with awareness support.<br>
+            Detect fraudulent messages and calls in English, Hindi, and Tamil.
+        </p>
+        <div class="hero-buttons">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('sms_detect') }}" class="btn btn-primary btn-large">
+                    Scan SMS Now
+                </a>
+                <a href="{{ url_for('call_detect') }}" class="btn btn-secondary btn-large">
+                    Analyze Call
+                </a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-large">
+                    Get Started Free
+                </a>
+                <a href="{{ url_for('awareness') }}" class="btn btn-secondary btn-large">
+                    Learn About Scams
+                </a>
+            {% endif %}
+        </div>
+        
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number">95%+</div>
+                <div class="stat-label">Detection Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Languages Supported</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">&lt;1s</div>
+                <div class="stat-label">Response Time</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <h2 class="section-title">Powerful Features</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>SMS Scam Detection</h3>
+                <p>Advanced NLP and machine learning to identify fraudulent SMS messages with high accuracy.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📞</div>
+                <h3>Call Analysis</h3>
+                <p>Speech-to-text conversion and scam detection for phone calls using Whisper AI.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🌍</div>
+                <h3>Multilingual Support</h3>
+                <p>Detects scams in English, Hindi, and Tamil with automatic language detection.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Risk Scoring</h3>
+                <p>Intelligent risk assessment with confidence scores and detailed explanations.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>Awareness Hub</h3>
+                <p>Educational content, interactive quizzes, and latest scam alerts to keep you informed.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Dashboard & History</h3>
+                <p>Track your scans, view analytics, and monitor detection patterns over time.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Input Message or Call</h3>
+                <p>Paste SMS text or upload call audio</p>
+            </div>
+            
+            <div class="step-arrow">→</div>
+            
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>AI Analysis</h3>
+                <p>NLP & ML process the content</p>
+            </div>
+            
+            <div class="step-arrow">→</div>
+            
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>Get Results</h3>
+                <p>Instant risk assessment & tips</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-card">
+            <h2>Ready to Protect Yourself?</h2>
+            <p>Join thousands of users staying safe from scams</p>
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-large">
+                    Create Free Account
+                </a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-large">
+                    Go to Dashboard
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

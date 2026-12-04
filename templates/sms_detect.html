@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}SMS Scam Detection - ScamShield{% endblock %}
+
+{% block content %}
+<section class="detection-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>📱 SMS Scam Detection</h1>
+            <p>Paste your SMS message below to check if it's a scam</p>
+        </div>
+
+        <div class="detection-grid">
+            <div class="input-panel">
+                <div class="panel-card">
+                    <h3>Enter SMS Message</h3>
+                    <textarea id="smsInput" class="message-input"
+                        placeholder="Paste your SMS message here...&#10;&#10;Example: Congratulations! You won 10 lakh rupees. Call 9876543210 to claim your prize now!"
+                        rows="8"></textarea>
+
+                    <div class="language-selector">
+                        <label>Language (auto-detected):</label>
+                        <select id="languageSelect" class="form-select">
+                            <option value="auto">Auto Detect</option>
+                            <option value="en">English</option>
+                            <option value="hi">Hindi</option>
+                            <option value="ta">Tamil</option>
+                        </select>
+                    </div>
+
+                    <button id="detectBtn" class="btn btn-primary btn-block btn-large">
+                        🔍 Analyze Message
+                    </button>
+
+                    <button id="clearBtn" class="btn btn-secondary btn-block">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <div class="result-panel">
+                <div class="panel-card" id="resultCard" style="display: none;">
+                    <div id="riskIndicator" class="risk-indicator">
+                        <div class="risk-icon" id="riskIcon">🛡️</div>
+                        <div class="risk-level" id="riskLevel">Analyzing...</div>
+                        <div class="risk-score" id="riskScore">0%</div>
+                    </div>
+
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <strong>Confidence:</strong>
+                            <span id="confidence">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Language:</strong>
+                            <span id="detectedLanguage">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>ML Prediction:</strong>
+                            <span id="mlPrediction">-</span>
+                        </div>
+                    </div>
+
+                    <div class="explanation-box" id="explanationBox">
+                        <h4>Analysis</h4>
+                        <p id="explanation">-</p>
+                    </div>
+
+                    <div id="keywordsSection" style="display: none;">
+                        <h4>Keywords Found</h4>
+                        <div id="keywordsHigh" class="keywords-list"></div>
+                        <div id="keywordsSuspicious" class="keywords-list"></div>
+                        <div id="keywordsLegit" class="keywords-list"></div>
+                    </div>
+
+                    <div id="patternsSection" style="display: none;">
+                        <h4>Patterns Detected</h4>
+                        <div id="urlsList" class="patterns-list"></div>
+                        <div id="phonesList" class="patterns-list"></div>
+                    </div>
+                </div>
+
+                <div class="panel-card" id="loadingCard" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">Analyzing message...</p>
+                </div>
+
+                <div class="panel-card" id="placeholderCard">
+                    <div class="placeholder-content">
+                        <div class="placeholder-icon">🔍</div>
+                        <h3>Ready to Scan</h3>
+                        <p>Enter an SMS message and click "Analyze Message" to detect scams</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/detection.js') }}"></script>
+{% endblock %}

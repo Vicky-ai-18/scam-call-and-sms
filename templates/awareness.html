@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Scam Awareness - ScamShield{% endblock %}
+
+{% block content %}
+<section class="awareness-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>📚 Scam Awareness Hub</h1>
+            <p>Learn how to protect yourself from scams</p>
+        </div>
+
+        <div class="awareness-tabs">
+            <button class="awareness-tab-btn active" data-tab="tips">Prevention Tips</button>
+            <button class="awareness-tab-btn" data-tab="quiz">Interactive Quiz</button>
+            <button class="awareness-tab-btn" data-tab="news">Latest Alerts</button>
+        </div>
+
+        <!-- Tips Tab -->
+        <div id="tipsTab" class="awareness-tab-content active">
+            <h2>🛡️ Scam Prevention Tips</h2>
+            <div class="tips-grid">
+                {% for tip in tips %}
+                <div class="tip-card">
+                    <div class="tip-icon">{{ tip.icon }}</div>
+                    <h3>{{ tip.title }}</h3>
+                    <p>{{ tip.description }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="quizTab" class="awareness-tab-content">
+            <h2>🎯 Test Your Knowledge</h2>
+            <div class="quiz-container">
+                <div id="quizStart" class="quiz-start">
+                    <div class="quiz-intro">
+                        <h3>Ready to test your scam detection skills?</h3>
+                        <p>Take this quick quiz to learn how to identify scams</p>
+                        <button id="startQuizBtn" class="btn btn-primary btn-large">Start Quiz</button>
+                    </div>
+                </div>
+
+                <div id="quizContent" class="quiz-content" style="display: none;">
+                    <div class="quiz-progress">
+                        <span id="quizProgress">Question 1 of 5</span>
+                    </div>
+
+                    <div class="quiz-question">
+                        <h3 id="questionText"></h3>
+                        <div id="optionsContainer" class="quiz-options"></div>
+                    </div>
+
+                    <div id="quizFeedback" class="quiz-feedback" style="display: none;">
+                        <div id="feedbackIcon" class="feedback-icon"></div>
+                        <p id="feedbackText"></p>
+                        <button id="nextQuestionBtn" class="btn btn-primary">Next Question</button>
+                    </div>
+                </div>
+
+                <div id="quizResults" class="quiz-results" style="display: none;">
+                    <div class="results-icon">🎉</div>
+                    <h3>Quiz Complete!</h3>
+                    <div class="results-score">
+                        <span id="finalScore">0</span> / <span id="totalQuestions">5</span>
+                    </div>
+                    <p id="resultsMessage"></p>
+                    <button id="retakeQuizBtn" class="btn btn-primary">Retake Quiz</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- News Tab -->
+        <div id="newsTab" class="awareness-tab-content">
+            <h2>📰 Latest Scam Alerts</h2>
+            <div class="news-grid">
+                {% for item in news %}
+                <div class="news-card">
+                    <div class="news-header">
+                        <span class="news-badge">Alert</span>
+                        <span class="news-date">{{ item.published }}</span>
+                    </div>
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.summary }}</p>
+                    <a href="{{ item.link }}" target="_blank" class="news-link">Read More →</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Tab switching
+    document.querySelectorAll('.awareness-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tab = btn.dataset.tab;
+
+            // Update buttons
+            document.querySelectorAll('.awareness-tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.awareness-tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(tab + 'Tab').classList.add('active');
+        });
+    });
+
+    // Quiz functionality
+    let quizQuestions = [];
+    let currentQuestion = 0;
+    let score = 0;
+
+    document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
+    document.getElementById('retakeQuizBtn').addEventListener('click', startQuiz);
+
+    async function startQuiz() {
+        // Fetch quiz questions
+        const response = await fetch('/api/quiz');
+        quizQuestions = await response.json();
+
+        currentQuestion = 0;
+        score = 0;
+
+        document.getElementById('quizStart').style.display = 'none';
+        document.getElementById('quizResults').style.display = 'none';
+        document.getElementById('quizContent').style.display = 'block';
+
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentQuestion >= quizQuestions.length) {
+            showResults();
+            return;
+        }
+
+        const question = quizQuestions[currentQuestion];
+
+        document.getElementById('quizProgress').textContent = `Question ${currentQuestion + 1} of ${quizQuestions.length}`;
+        document.getElementById('questionText').textContent = question.question;
+
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = '';
+
+        question.options.forEach((option, index) => {
+            const optionBtn = document.createElement('button');
+            optionBtn.className = 'quiz-option';
+            optionBtn.textContent = option;
+            optionBtn.onclick = () => selectAnswer(index);
+            optionsContainer.appendChild(optionBtn);
+        });
+
+        document.getElementById('quizFeedback').style.display = 'none';
+    }
+
+    async function selectAnswer(selectedIndex) {
+        // Disable all options
+        document.querySelectorAll('.quiz-option').forEach(btn => btn.disabled = true);
+
+        // Check answer
+        const response = await fetch('/api/quiz/check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                question_index: currentQuestion,
+                selected_option: selectedIndex
+            })
+        });
+
+        const result = await response.json();
+
+        // Highlight correct/incorrect
+        const options = document.querySelectorAll('.quiz-option');
+        options[result.correct_answer].classList.add('correct');
+
+        if (!result.is_correct) {
+            options[selectedIndex].classList.add('incorrect');
+        } else {
+            score++;
+        }
+
+        // Show feedback
+        const feedbackIcon = document.getElementById('feedbackIcon');
+        const feedbackText = document.getElementById('feedbackText');
+
+        if (result.is_correct) {
+            feedbackIcon.textContent = '✅';
+            feedbackText.innerHTML = '<strong>Correct!</strong> ' + result.explanation;
+        } else {
+            feedbackIcon.textContent = '❌';
+            feedbackText.innerHTML = '<strong>Incorrect.</strong> ' + result.explanation;
+        }
+
+        document.getElementById('quizFeedback').style.display = 'block';
+    }
+
+    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+        currentQuestion++;
+        showQuestion();
+    });
+
+    function showResults() {
+        document.getElementById('quizContent').style.display = 'none';
+        document.getElementById('quizResults').style.display = 'block';
+
+        document.getElementById('finalScore').textContent = score;
+        document.getElementById('totalQuestions').textContent = quizQuestions.length;
+
+        const percentage = (score / quizQuestions.length) * 100;
+        let message = '';
+
+        if (percentage === 100) {
+            message = '🎉 Perfect! You\'re a scam detection expert!';
+        } else if (percentage >= 80) {
+            message = '👏 Great job! You know how to spot scams!';
+        } else if (percentage >= 60) {
+            message = '👍 Good effort! Review the tips to improve.';
+        } else {
+            message = '📚 Keep learning! Review the prevention tips.';
+        }
+
+        document.getElementById('resultsMessage').textContent = message;
+    }
+</script>
+{% endblock %}
